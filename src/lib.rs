@@ -36,7 +36,7 @@ pub struct SshKey;
 
 impl TransportIdentifier for SshKey {
     fn mechanism(&self) -> Mechanism {
-        xcore::mechanism::ssh_key()
+        identify::mechanism::ssh_key()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
