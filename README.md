@@ -1,8 +1,8 @@
 # xmip-core-identify-ssh-key
 
-Identify by ssh-key: reads the fingerprint of the public key the peer presented, unverified, with the signature and session riding as proof for the second gate. A technology of [xmip-core-identify](https://github.com/xmip-io/xmip-core-identify).
+Identify by SSH (Secure Shell) key: reads the fingerprint of the public key the peer presented, unverified, with the signature and session riding as proof for the second gate. A technology of [xmip-core-identify](https://github.com/xmip-io/xmip-core-identify).
 
-The fingerprint is read as `xmip-core-library-ssh` reads it (`ssh::Fingerprint`), the one reader the SFTP transport and the ssh-key gate use; until 2026-09-28 this crate checked it with a base64 alphabet of its own.
+The fingerprint is read as `xmip-core-library-ssh` reads it (`ssh::Fingerprint`), the one reader the SFTP transport and the ssh-key gate use. `xmip-service` does not link this identifier.
 
 ## Verification
 
