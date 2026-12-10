@@ -1,4 +1,7 @@
 #![forbid(unsafe_code)]
+// A Party's bytes and text are read here: every offset, length and index is
+// checked and refused when it does not fit, never wrapped or a panic.
+#![warn(clippy::arithmetic_side_effects, clippy::indexing_slicing)]
 
 //! Identify by ssh-key: the fingerprint of the public key the peer presented,
 //! read off the connection and not verified.
@@ -84,8 +87,8 @@ mod tests {
 
         let claim = SshKey
             .identify(&pushed(&stream, &properties))
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, FINGERPRINT);
         assert_eq!(claim.established, Established::Passed);
@@ -105,8 +108,8 @@ mod tests {
 
         let claim = SshKey
             .identify(&pushed(&stream, &properties))
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.proof(evidence::SSH_KEY_SIGNATURE), Some("c2ln"));
         assert_eq!(claim.proof(evidence::SSH_KEY_SESSION), Some("c2Vzc2lvbg"));
@@ -121,7 +124,7 @@ mod tests {
         assert!(
             SshKey
                 .identify(&pushed(&stream, &properties))
-                .expect("read")
+                .expect("the arrival should be read")
                 .is_none()
         );
     }
@@ -136,7 +139,7 @@ mod tests {
 
         let failure = SshKey
             .identify(&pushed(&stream, &properties))
-            .expect_err("not SHA256");
+            .expect_err("a fingerprint that is not SHA256 should be refused");
 
         assert!(failure.message.contains("not SHA256"), "{failure}");
     }
@@ -148,7 +151,7 @@ mod tests {
 
         let failure = SshKey
             .identify(&pushed(&stream, &properties))
-            .expect_err("too short");
+            .expect_err("a fingerprint too short should be refused");
 
         assert!(failure.message.contains("SHA-256 digest"), "{failure}");
     }
@@ -158,6 +161,11 @@ mod tests {
         let properties = [(SSH_KEY.to_string(), FINGERPRINT.to_string())];
         let arrival = StreamArrival::new(Arriving::Scheduled, "sftp://party/out", &properties);
 
-        assert!(SshKey.identify(&arrival).expect("read").is_none());
+        assert!(
+            SshKey
+                .identify(&arrival)
+                .expect("the arrival should be read")
+                .is_none()
+        );
     }
 }
